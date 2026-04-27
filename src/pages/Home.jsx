@@ -1,18 +1,36 @@
-import { useState } from "react";
-import SearchBar from "../components/SearchBar";
+import { Link } from "react-router-dom";
 
-function Home() {
-  const [query, setQuery] = useState("");
+function CountryCard({ country }) {
+  const { name, flags, population, region, capital, cca3 } = country;
 
   return (
-    <div className="home">
-      <SearchBar query={query} onQueryChange={setQuery} />
+    <Link to={`/country/${cca3}`} className="card">
+      <img
+        src={flags.svg}
+        alt={`Flag of ${name.common}`}
+        className="card__flag"
+      />
 
-      <p className="home__placeholder">
-        Start searching to explore countries.
-      </p>
-    </div>
+      <div className="card__body">
+        <h3 className="card__name">{name.common}</h3>
+
+        <p>
+          <span>Population: </span>
+          {population.toLocaleString()}
+        </p>
+
+        <p>
+          <span>Region: </span>
+          {region}
+        </p>
+
+        <p>
+          <span>Capital: </span>
+          {capital?.[0] ?? "N/A"}
+        </p>
+      </div>
+    </Link>
   );
 }
 
-export default Home;
+export default CountryCard;
