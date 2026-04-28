@@ -1,36 +1,71 @@
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import SearchBar from "../components/SearchBar";
+import CountryCard from "../components/CountryCard";
 
-function CountryCard({ country }) {
-  const { name, flags, population, region, capital, cca3 } = country;
+function Home() {
+  const [query, setQuery] = useState("");
+  const [countries, setCountries] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    if (!query.trim()) {
+      setCountries([]);
+      setError(null);
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      setLoading(true);
+
+      fetch(`https://restcountries.com/v3.1/name/${query}`)
+        .then((res) => {
+          if (!res.ok) throw new Error("Not found");
+          return res.json();
+        })
+        .then((data) => {
+          setCountries(data);
+          setError(null);
+        })
+        .catch(() => {
+          setCountries([]);
+          setError("No countries found.");
+        })
+        .finally(() => setLoading(false));
+    }, 400);
+
+    return () => clearTimeout(timer);
+  }, [query]);
 
   return (
-    <Link to={`/country/${cca3}`} className="card">
-      <img
-        src={flags.svg}
-        alt={`Flag of ${name.common}`}
-        className="card__flag"
-      />
+    <div className="home">
+      <SearchBar query={query} onQueryChange={setQuery} />
 
-      <div className="card__body">
-        <h3 className="card__name">{name.common}</h3>
+      {/* Loading */}
+      {loading && <p className="home__status">Loading...</p>}
 
-        <p>
-          <span>Population: </span>
-          {population.toLocaleString()}
+      {/* Error */}
+      {error && (
+        <p className="home__status home__status--error">{error}</p>
+      )}
+
+      {/* Results */}
+      {!loading && !error && countries.length > 0 && (
+        <div className="cards-grid">
+          {countries.map((country) => (
+            <CountryCard key={country.cca3} country={country} />
+          ))}
+        </div>
+      )}
+
+      {/* Empty state */}
+      {!loading && !error && countries.length === 0 && !query && (
+        <p className="home__status">
+          Start searching to explore countries.
         </p>
-
-        <p>
-          <span>Region: </span>
-          {region}
-        </p>
-
-        <p>
-          <span>Capital: </span>
-          {capital?.[0] ?? "N/A"}
-        </p>
-      </div>
-    </Link>
+      )}
+    </div>
   );
 }
 
-export default CountryCard;
+export default Home;
